@@ -7,8 +7,10 @@ from app.db import get_db, init_db
 from app.errors import ApiError, error_response
 from app.extensions import limiter
 from app.routes.auth import auth_bp
+from app.routes.day import day_bp
 from app.routes.health import health_bp
 from app.routes.products import products_bp
+from app.routes.purchases import purchases_bp
 
 
 def create_app(test_config: dict | None = None) -> Flask:
@@ -32,6 +34,8 @@ def create_app(test_config: dict | None = None) -> Flask:
     api_bp.register_blueprint(health_bp)
     api_bp.register_blueprint(auth_bp)
     api_bp.register_blueprint(products_bp)
+    api_bp.register_blueprint(day_bp)
+    api_bp.register_blueprint(purchases_bp)
     app.register_blueprint(api_bp)
 
     @app.before_request

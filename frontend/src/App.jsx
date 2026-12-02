@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import Banner from './components/Banner';
 import { AuthProvider, useAuth } from './hooks/useAuth';
+import AddPurchase from './pages/AddPurchase';
 import Dashboard from './pages/Dashboard';
 import Login from './pages/Login';
 import ManageProducts from './pages/ManageProducts';
@@ -47,6 +48,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <ManageProducts />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/purchases/new"
+            element={
+              <ProtectedRoute>
+                <AddPurchase />
               </ProtectedRoute>
             }
           />
