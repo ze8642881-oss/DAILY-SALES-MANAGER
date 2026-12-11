@@ -45,3 +45,17 @@ export function formatDateDDMMYYYY(isoDate) {
   if (!match) return isoDate;
   return `${match[3]}-${match[2]}-${match[1]}`;
 }
+
+/**
+ * Parse a rupee string (up to 2 decimals, >= 0) into integer paise, or return null if invalid/empty.
+ */
+export function parseRupeesToPaiseClient(raw) {
+  if (raw === null || raw === undefined) return null;
+  const text = String(raw).trim();
+  if (!text || !/^\d+(\.\d{1,2})?$/.test(text)) return null;
+  const [whole, frac = ''] = text.split('.');
+  const paise = Number(whole) * 100 + Number(frac.padEnd(2, '0'));
+  if (!Number.isSafeInteger(paise) || paise < 0) return null;
+  return paise;
+}
+

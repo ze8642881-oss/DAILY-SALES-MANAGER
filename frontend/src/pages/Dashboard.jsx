@@ -18,12 +18,14 @@ export default function Dashboard() {
 
   const [purchaseToDelete, setPurchaseToDelete] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [showSubmitConfirm, setShowSubmitConfirm] = useState(false);
   const [actionError, setActionError] = useState('');
   const [toast, setToast] = useState('');
 
   const state = dayData?.state;
   const canAdd = state === 'OPEN';
   const canDelete = state === 'OPEN' || state === 'UNFINISHED_PREVIOUS_DAY';
+  const canSubmit = state === 'OPEN' || state === 'UNFINISHED_PREVIOUS_DAY';
 
   async function handleConfirmDelete() {
     if (!purchaseToDelete) return;
@@ -114,8 +116,8 @@ export default function Dashboard() {
 
           <BigButton
             variant="submit"
-            disabled
-            title="End-of-day submission will be enabled in Phase 7"
+            disabled={loading || !canSubmit}
+            onClick={() => setShowSubmitConfirm(true)}
             className="w-full"
           >
             Submit Day
@@ -129,7 +131,7 @@ export default function Dashboard() {
               Today&apos;s Purchases
             </h2>
             {dayData?.business_date && (
-              <span className="text-base font-medium text-slate-700">
+              <span className="text-base font-medium text-slate-700 whitespace-nowrap shrink-0">
                 {formatDateDDMMYYYY(dayData.business_date)}
               </span>
             )}
@@ -157,6 +159,22 @@ export default function Dashboard() {
         loading={deleting}
         onConfirm={handleConfirmDelete}
         onCancel={() => setPurchaseToDelete(null)}
+      />
+
+      <ConfirmModal
+        open={showSubmitConfirm}
+        title="Submit Day"
+        message={
+          "Are you sure you want to submit today's sales?\n\nPlease check all purchase entries before continuing.\n\nAfter submission, you will not be able to add, delete, or modify today's purchases."
+        }
+        confirmLabel="Continue"
+        cancelLabel="Cancel"
+        confirmVariant="submit"
+        onConfirm={() => {
+          setShowSubmitConfirm(false);
+          navigate('/submit', { state: { confirmedSubmit: true } });
+        }}
+        onCancel={() => setShowSubmitConfirm(false)}
       />
 
       <Toast message={toast} onClose={() => setToast('')} />

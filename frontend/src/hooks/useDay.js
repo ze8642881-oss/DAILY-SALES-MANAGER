@@ -51,6 +51,20 @@ export function useDay() {
     [reload]
   );
 
+  const reconcilePreview = useCallback(
+    async ({ openingCash, openingCashPaid, closingCashPaid }) => {
+      return apiRequest('/day/reconcile-preview', {
+        method: 'POST',
+        body: {
+          opening_cash: openingCash,
+          opening_cash_paid: openingCashPaid,
+          closing_cash_paid: closingCashPaid,
+        },
+      });
+    },
+    []
+  );
+
   return {
     dayData,
     loading,
@@ -58,5 +72,6 @@ export function useDay() {
     reload,
     addPurchase,
     deletePurchase,
+    reconcilePreview,
   };
 }

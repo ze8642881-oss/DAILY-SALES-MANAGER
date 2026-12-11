@@ -3,6 +3,7 @@ import Banner from './components/Banner';
 import { AuthProvider, useAuth } from './hooks/useAuth';
 import AddPurchase from './pages/AddPurchase';
 import Dashboard from './pages/Dashboard';
+import EndOfDay from './pages/EndOfDay';
 import Login from './pages/Login';
 import ManageProducts from './pages/ManageProducts';
 
@@ -56,6 +57,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <AddPurchase />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/submit"
+            element={
+              <ProtectedRoute>
+                <EndOfDay />
               </ProtectedRoute>
             }
           />
