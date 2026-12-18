@@ -1,0 +1,44 @@
+services:
+  - type: web
+    name: daily-sales-manager-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn wsgi:app --workers 2 --timeout 60
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: MONGODB_URI
+        sync: false
+      - key: MONGODB_DB
+        value: dsm_prod
+      - key: SECRET_KEY
+        generateValue: true
+      - key: APP_ENV
+        value: production
+      - key: SESSION_COOKIE_SECURE
+        value: "true"
+      - key: SHOP_TIMEZONE
+        value: Asia/Kolkata
+      - key: FRONTEND_ORIGIN
+        value: ""
+
+  - type: web
+    name: daily-sales-manager-web
+    runtime: static
+    plan: free
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    autoDeploy: true
+    envVars:
+      - key: VITE_API_BASE_URL
+        value: /api
+    routes:
+      - type: rewrite
+        source: /api/*
+        destination: https://daily-sales-manager-api.onrender.com/api/*
+      - type: rewrite
+        source: /*
+        destination: /index.html
