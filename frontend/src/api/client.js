@@ -21,7 +21,7 @@ export function setSlowStateHandler(handler) {
   slowStateHandler = handler;
 }
 
-export async function apiRequest(path, options = {}) {
+async function performFetch(path, options = {}) {
   const {
     method = 'GET',
     body,
@@ -71,17 +71,17 @@ export async function apiRequest(path, options = {}) {
     }
   }
 
-  let data = null;
-  const contentType = response.headers.get('content-type') || '';
-  if (contentType.includes('application/json')) {
-    try {
-      data = await response.json();
-    } catch {
-      data = null;
-    }
-  }
-
   if (!response.ok) {
+    let data = null;
+    const contentType = response.headers.get('content-type') || '';
+    if (contentType.includes('application/json')) {
+      try {
+        data = await response.json();
+      } catch {
+        data = null;
+      }
+    }
+
     const code = data?.error?.code || 'REQUEST_FAILED';
     const message =
       data?.error?.message ||
@@ -96,5 +96,23 @@ export async function apiRequest(path, options = {}) {
     throw new ApiClientError(message, code, response.status);
   }
 
-  return data;
+  return response;
+}
+
+export async function apiRequest(path, options = {}) {
+  const response = await performFetch(path, options);
+  const contentType = response.headers.get('content-type') || '';
+  if (contentType.includes('application/json')) {
+    return response.json();
+  }
+  return null;
+}
+
+export async function apiRequestBlob(path, options = {}) {
+  const response = await performFetch(path, options);
+  const blob = await response.blob();
+  const disposition = response.headers.get('content-disposition') || '';
+  const match = disposition.match(/filename="?([^"]+)"?/i);
+  const filename = match?.[1] || 'daily-sales-report.pdf';
+  return { blob, filename };
 }

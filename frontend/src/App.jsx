@@ -6,6 +6,7 @@ import Dashboard from './pages/Dashboard';
 import EndOfDay from './pages/EndOfDay';
 import Login from './pages/Login';
 import ManageProducts from './pages/ManageProducts';
+import ReportPage from './pages/ReportPage';
 
 function ProtectedRoute({ children }) {
   const { user, checkingSession, slowLoading } = useAuth();
@@ -65,6 +66,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <EndOfDay />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/report"
+            element={
+              <ProtectedRoute>
+                <ReportPage />
               </ProtectedRoute>
             }
           />

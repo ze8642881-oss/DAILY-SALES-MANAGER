@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { apiRequest } from '../api/client';
+import { apiRequest, apiRequestBlob } from '../api/client';
 
 export function useDay() {
   const [dayData, setDayData] = useState(null);
@@ -65,6 +65,35 @@ export function useDay() {
     []
   );
 
+  const submitDay = useCallback(
+    async ({ openingCash, openingCashPaid, closingCashPaid }) => {
+      return apiRequestBlob('/day/submit', {
+        method: 'POST',
+        body: {
+          opening_cash: openingCash,
+          opening_cash_paid: openingCashPaid,
+          closing_cash_paid: closingCashPaid,
+        },
+      });
+    },
+    []
+  );
+
+  const fetchReportPdf = useCallback(async () => {
+    return apiRequestBlob('/day/report.pdf', {
+      method: 'GET',
+    });
+  }, []);
+
+  const completeDay = useCallback(async () => {
+    const res = await apiRequest('/day/complete', {
+      method: 'POST',
+      body: {},
+    });
+    await reload();
+    return res;
+  }, [reload]);
+
   return {
     dayData,
     loading,
@@ -73,5 +102,8 @@ export function useDay() {
     addPurchase,
     deletePurchase,
     reconcilePreview,
+    submitDay,
+    fetchReportPdf,
+    completeDay,
   };
 }

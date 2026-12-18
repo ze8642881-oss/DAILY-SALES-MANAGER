@@ -33,7 +33,7 @@ export default function EndOfDay() {
   const navigate = useNavigate();
   const location = useLocation();
   const { slowLoading } = useAuth();
-  const { dayData, loading, error: dayError, reconcilePreview } = useDay();
+  const { dayData, loading, error: dayError, reconcilePreview, submitDay } = useDay();
 
   const [confirmed, setConfirmed] = useState(
     Boolean(location.state?.confirmedSubmit)
@@ -49,7 +49,6 @@ export default function EndOfDay() {
   const [previewError, setPreviewError] = useState('');
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [verifiedMessage, setVerifiedMessage] = useState('');
 
   const state = dayData?.state;
   const isLocked =
@@ -190,7 +189,6 @@ export default function EndOfDay() {
 
   function handleToggleOpeningPaid(checked) {
     setHasOpeningPaid(checked);
-    setVerifiedMessage('');
     if (!checked) {
       setOpeningCashPaid('');
     }
@@ -198,7 +196,6 @@ export default function EndOfDay() {
 
   function handleToggleClosingPaid(checked) {
     setHasClosingPaid(checked);
-    setVerifiedMessage('');
     if (!checked) {
       setClosingCashPaid('');
     }
@@ -207,7 +204,6 @@ export default function EndOfDay() {
   async function handleGenerateBill(e) {
     e.preventDefault();
     setFormError('');
-    setVerifiedMessage('');
 
     if (!openingCash.trim()) {
       setFormError('Please enter the opening cash amount.');
@@ -247,18 +243,25 @@ export default function EndOfDay() {
 
     setSubmitting(true);
     try {
-      const res = await reconcilePreview({
+      const { blob, filename } = await submitDay({
         openingCash: openingCash.trim(),
         openingCashPaid: hasOpeningPaid ? openingCashPaid.trim() : null,
         closingCashPaid: hasClosingPaid ? closingCashPaid.trim() : null,
       });
-      setServerTotals(res.totals);
-      setPreviewError('');
-      setVerifiedMessage(
-        'Cash reconciliation verified. PDF bill generation and final submission will be enabled in Phase 8.'
-      );
+      navigate('/report', {
+        replace: true,
+        state: {
+          pdfBlob: blob,
+          filename,
+          businessDate: dayData?.business_date,
+        },
+      });
     } catch (err) {
-      setFormError(err.message || 'Could not verify cash details. Please check your entries.');
+      if (err.code === 'ALREADY_SUBMITTED') {
+        navigate('/report', { replace: true });
+        return;
+      }
+      setFormError(err.message || 'Could not generate bill. Please try again.');
     } finally {
       setSubmitting(false);
     }
@@ -319,7 +322,6 @@ export default function EndOfDay() {
         ) : !isLocked && confirmed ? (
           <form onSubmit={handleGenerateBill} className="space-y-6" noValidate>
             {activeError && <Banner variant="error" message={activeError} />}
-            {verifiedMessage && <Banner variant="info" message={verifiedMessage} />}
 
             {/* SECTION A: OPENING CASH DETAILS */}
             <section className="bg-white rounded-2xl border-2 border-slate-300 p-5 sm:p-6 shadow-sm space-y-4">
@@ -343,7 +345,6 @@ export default function EndOfDay() {
                   onChange={(e) => {
                     setOpeningCash(e.target.value);
                     setFormError('');
-                    setVerifiedMessage('');
                   }}
                   disabled={submitting}
                   className="w-full min-h-[56px] px-4 py-3 rounded-xl border-2 border-slate-400 bg-white text-slate-900 text-lg font-semibold tabular-nums focus:outline-none focus:border-blue-700"
@@ -380,7 +381,6 @@ export default function EndOfDay() {
                     onChange={(e) => {
                       setOpeningCashPaid(e.target.value);
                       setFormError('');
-                      setVerifiedMessage('');
                     }}
                     disabled={submitting}
                     className="w-full min-h-[56px] px-4 py-3 rounded-xl border-2 border-slate-400 bg-white text-slate-900 text-lg font-semibold tabular-nums focus:outline-none focus:border-blue-700"
@@ -476,7 +476,6 @@ export default function EndOfDay() {
                     onChange={(e) => {
                       setClosingCashPaid(e.target.value);
                       setFormError('');
-                      setVerifiedMessage('');
                     }}
                     disabled={submitting}
                     className="w-full min-h-[56px] px-4 py-3 rounded-xl border-2 border-slate-400 bg-white text-slate-900 text-lg font-semibold tabular-nums focus:outline-none focus:border-blue-700"
@@ -503,7 +502,7 @@ export default function EndOfDay() {
               type="submit"
               variant="submit"
               loading={submitting}
-              loadingText="Checking…"
+              loadingText="Generating Bill…"
               className="w-full"
             >
               Generate Bill

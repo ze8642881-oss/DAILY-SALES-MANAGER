@@ -76,7 +76,7 @@ export default function Dashboard() {
             <div className="mt-3">
               <BigButton
                 variant="primary"
-                disabled
+                onClick={() => navigate('/report')}
                 className="w-full sm:w-auto"
               >
                 Download Report
