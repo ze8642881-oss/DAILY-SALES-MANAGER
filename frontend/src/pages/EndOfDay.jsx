@@ -261,7 +261,11 @@ export default function EndOfDay() {
         navigate('/report', { replace: true });
         return;
       }
-      setFormError(err.message || 'Could not generate bill. Please try again.');
+      if (err.code === 'NETWORK_ERROR' || err.status === 0) {
+        setFormError('Could not save. Please check your internet and try again.');
+      } else {
+        setFormError(err.message || 'Could not generate bill. Please try again.');
+      }
     } finally {
       setSubmitting(false);
     }
@@ -274,7 +278,6 @@ export default function EndOfDay() {
     <div className="min-h-screen bg-slate-50 pb-12">
       <AppHeader
         dateText={dayData ? formatDateDDMMYYYY(dayData.business_date) : undefined}
-        showBack
       />
 
       <main className="max-w-3xl mx-auto px-4 py-6 space-y-6">

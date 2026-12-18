@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import BigButton from './BigButton';
 
 export default function ConfirmModal({
@@ -12,8 +12,13 @@ export default function ConfirmModal({
   onConfirm,
   onCancel,
 }) {
+  const cancelRef = useRef(null);
+
   useEffect(() => {
     if (!open) return undefined;
+    // Focus the safe Cancel action first to prevent accidental Enter confirmation
+    cancelRef.current?.focus();
+
     function handleKey(e) {
       if (e.key === 'Escape' && !loading) {
         onCancel();
@@ -31,6 +36,7 @@ export default function ConfirmModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-modal-title"
+      aria-describedby="confirm-modal-message"
     >
       <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl border-2 border-slate-300">
         <h2
@@ -39,11 +45,15 @@ export default function ConfirmModal({
         >
           {title}
         </h2>
-        <p className="text-lg text-slate-800 whitespace-pre-line mb-6 leading-relaxed">
+        <p
+          id="confirm-modal-message"
+          className="text-lg text-slate-800 whitespace-pre-line mb-6 leading-relaxed"
+        >
           {message}
         </p>
         <div className="flex flex-col-reverse sm:flex-row gap-3 sm:justify-end">
           <BigButton
+            ref={cancelRef}
             variant="secondary"
             onClick={onCancel}
             disabled={loading}

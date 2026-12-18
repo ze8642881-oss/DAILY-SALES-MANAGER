@@ -46,7 +46,11 @@ export default function ManageProducts() {
       setPrice('');
       setToast('Product saved.');
     } catch (err) {
-      setFormError(err.message || 'Could not save. Please check your internet and try again.');
+      if (err.code === 'NETWORK_ERROR' || err.status === 0) {
+        setFormError('Could not save. Please check your internet and try again.');
+      } else {
+        setFormError(err.message || 'Could not save. Please check your internet and try again.');
+      }
     } finally {
       setSaving(false);
     }
@@ -70,7 +74,7 @@ export default function ManageProducts() {
 
   return (
     <div className="min-h-screen bg-slate-50 pb-12">
-      <AppHeader showBack />
+      <AppHeader />
 
       <main className="max-w-4xl mx-auto px-4 py-6 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">

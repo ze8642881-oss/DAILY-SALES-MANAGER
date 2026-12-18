@@ -1,13 +1,18 @@
-export default function BigButton({
-  children,
-  variant = 'primary',
-  type = 'button',
-  disabled = false,
-  loading = false,
-  loadingText = 'Please wait…',
-  className = '',
-  ...props
-}) {
+import { forwardRef } from 'react';
+
+const BigButton = forwardRef(function BigButton(
+  {
+    children,
+    variant = 'primary',
+    type = 'button',
+    disabled = false,
+    loading = false,
+    loadingText = 'Please wait…',
+    className = '',
+    ...props
+  },
+  ref
+) {
   const variants = {
     primary:
       'bg-blue-700 hover:bg-blue-800 text-white border border-blue-800 focus-visible:ring-blue-400',
@@ -25,6 +30,7 @@ export default function BigButton({
 
   return (
     <button
+      ref={ref}
       type={type}
       disabled={disabled || loading}
       className={`min-h-[56px] px-6 py-3 rounded-xl font-semibold text-lg transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-4 flex items-center justify-center gap-2 ${style} ${className}`}
@@ -33,4 +39,6 @@ export default function BigButton({
       {loading ? loadingText : children}
     </button>
   );
-}
+});
+
+export default BigButton;

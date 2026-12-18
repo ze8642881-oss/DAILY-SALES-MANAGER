@@ -102,7 +102,6 @@ export default function AddPurchase() {
     <div className="min-h-screen bg-slate-50 pb-12">
       <AppHeader
         dateText={dayData ? formatDateDDMMYYYY(dayData.business_date) : undefined}
-        showBack
       />
 
       <main className="max-w-3xl mx-auto px-4 py-6 space-y-6">

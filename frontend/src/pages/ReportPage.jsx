@@ -244,13 +244,16 @@ export default function ReportPage() {
               </BigButton>
             </div>
 
-            <div className="bg-white rounded-2xl border-2 border-slate-300 p-2 sm:p-4 shadow-sm">
+            <div className="bg-white rounded-2xl border-2 border-slate-300 p-2 sm:p-4 shadow-sm space-y-2">
               <iframe
                 ref={iframeRef}
                 src={pdfUrl}
                 title="Daily Sales Report PDF"
                 className="w-full h-[65vh] min-h-[420px] rounded-xl border border-slate-200 bg-slate-100"
               />
+              <p className="text-sm text-slate-700 px-1 sm:hidden">
+                If the preview does not appear on your phone, tap Download PDF above to save and view it.
+              </p>
             </div>
           </section>
         )}
