@@ -28,7 +28,11 @@ def _serialize_product(doc: dict) -> dict:
 @login_required
 def list_products():
     db = get_db()
-    docs = list(db["products"].find({}).sort("name_lower", ASCENDING))
+    docs = list(
+        db["products"]
+        .find({})
+        .sort([("name_lower", ASCENDING), ("price_paise", ASCENDING)])
+    )
     return jsonify({"products": [_serialize_product(d) for d in docs]}), 200
 
 
@@ -61,10 +65,13 @@ def create_product():
 
     name_lower = name.lower()
     db = get_db()
-    if db["products"].find_one({"name_lower": name_lower}) is not None:
+    if (
+        db["products"].find_one({"name_lower": name_lower, "price_paise": price_paise})
+        is not None
+    ):
         raise ApiError(
             "PRODUCT_DUPLICATE",
-            "A product with this name already exists.",
+            "This product with the same price already exists.",
             409,
         )
 
@@ -80,7 +87,7 @@ def create_product():
     except DuplicateKeyError:
         raise ApiError(
             "PRODUCT_DUPLICATE",
-            "A product with this name already exists.",
+            "This product with the same price already exists.",
             409,
         )
 

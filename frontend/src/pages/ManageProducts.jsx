@@ -229,7 +229,11 @@ export default function ManageProducts() {
       <ConfirmModal
         open={Boolean(productToDelete)}
         title="Delete Product"
-        message="Are you sure you want to delete this product?"
+        message={
+          productToDelete
+            ? `Are you sure you want to delete ${productToDelete.name} — ${formatPaise(productToDelete.price_paise)}?`
+            : ''
+        }
         confirmLabel="Delete"
         cancelLabel="Cancel"
         confirmVariant="danger"

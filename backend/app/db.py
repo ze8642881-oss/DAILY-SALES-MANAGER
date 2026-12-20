@@ -2,6 +2,7 @@ from bson import ObjectId
 from bson.errors import InvalidId
 from flask import current_app
 from pymongo import ASCENDING, MongoClient
+from pymongo.errors import OperationFailure
 
 from app.errors import ApiError
 
@@ -9,7 +10,19 @@ from app.errors import ApiError
 def ensure_indexes(db) -> None:
     """Create all MongoDB indexes idempotently."""
     db["users"].create_index([("username", ASCENDING)], unique=True)
-    db["products"].create_index([("name_lower", ASCENDING)], unique=True)
+
+    # Migrate legacy single-field unique index on products.name_lower if present
+    for idx_name, idx_info in list(db["products"].index_information().items()):
+        if idx_info.get("key") == [("name_lower", 1)]:
+            try:
+                db["products"].drop_index(idx_name)
+            except (OperationFailure, KeyError):
+                pass
+
+    db["products"].create_index(
+        [("name_lower", ASCENDING), ("price_paise", ASCENDING)],
+        unique=True,
+    )
     db["daily_sessions"].create_index([("business_date", ASCENDING)], unique=True)
     db["purchases"].create_index([("session_id", ASCENDING), ("created_at", ASCENDING)])
     db["purchases"].create_index(

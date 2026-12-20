@@ -1,3 +1,5 @@
+from pymongo import ASCENDING
+
 from app.db import ensure_indexes
 
 
@@ -12,8 +14,12 @@ def test_ensure_indexes_created_and_idempotent(mock_db):
     )
 
     products_idx = mock_db["products"].index_information()
+    assert not any(
+        idx["key"] == [("name_lower", 1)]
+        for idx in products_idx.values()
+    )
     assert any(
-        idx.get("unique") and idx["key"] == [("name_lower", 1)]
+        idx.get("unique") and idx["key"] == [("name_lower", 1), ("price_paise", 1)]
         for idx in products_idx.values()
     )
 
@@ -31,6 +37,19 @@ def test_ensure_indexes_created_and_idempotent(mock_db):
     assert any(
         idx.get("unique") and idx["key"] == [("session_id", 1), ("client_request_id", 1)]
         for idx in purchases_idx.values()
+    )
+
+
+def test_ensure_indexes_drops_legacy_name_lower_index(mock_db):
+    mock_db["products"].create_index([("name_lower", ASCENDING)], unique=True)
+    ensure_indexes(mock_db)
+    ensure_indexes(mock_db)
+
+    products_idx = mock_db["products"].index_information()
+    assert not any(idx["key"] == [("name_lower", 1)] for idx in products_idx.values())
+    assert any(
+        idx.get("unique") and idx["key"] == [("name_lower", 1), ("price_paise", 1)]
+        for idx in products_idx.values()
     )
 
 
