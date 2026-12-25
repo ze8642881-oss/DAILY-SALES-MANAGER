@@ -19,6 +19,9 @@ frontend/.vite/
 !backend/.env.example
 !frontend/.env.example
 
+# Local import spreadsheets
+backend/data/
+
 # IDE / OS
 .DS_Store
 Thumbs.db

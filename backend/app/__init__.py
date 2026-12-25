@@ -11,6 +11,7 @@ from app.routes.day import day_bp
 from app.routes.health import health_bp
 from app.routes.products import products_bp
 from app.routes.purchases import purchases_bp
+from app.services.product_import import plan_product_import
 
 
 def create_app(test_config: dict | None = None) -> Flask:
@@ -100,5 +101,54 @@ def create_app(test_config: dict | None = None) -> Flask:
             raise click.ClickException(str(exc))
 
         click.echo(f"User '{username.strip()}' {action} successfully.")
+
+    @app.cli.command("import-products")
+    @click.argument("filepath", type=click.Path(exists=True, dir_okay=False))
+    @click.option(
+        "--dry-run",
+        is_flag=True,
+        default=False,
+        help="Preview import without writing to the database.",
+    )
+    def import_products_command(filepath: str, dry_run: bool):
+        """Import products from the first sheet of an .xlsx spreadsheet."""
+        db = get_db()
+        click.echo(f"Connected to database: {db.name}")
+
+        try:
+            plan = plan_product_import(db, filepath)
+        except ValueError as exc:
+            raise click.ClickException(str(exc))
+
+        to_insert = plan["to_insert"]
+        skipped = plan["skipped"]
+
+        click.echo(
+            f"Summary — Rows read: {plan['rows_read']}, "
+            f"Will add: {len(to_insert)}, "
+            f"Skipped: {len(skipped)}"
+        )
+        for row_num, reason in skipped:
+            click.echo(f"  Row {row_num}: {reason}")
+
+        if dry_run:
+            click.echo("Dry run complete — nothing written.")
+            return
+
+        if not to_insert:
+            click.echo("No new products to add.")
+            return
+
+        confirm = click.prompt(
+            'Type "yes" to write these products to the database',
+            default="",
+            show_default=False,
+        )
+        if confirm.strip() != "yes":
+            click.echo("Cancelled — nothing written.")
+            return
+
+        result = db["products"].insert_many(to_insert)
+        click.echo(f"Added {len(result.inserted_ids)} products.")
 
     return app
